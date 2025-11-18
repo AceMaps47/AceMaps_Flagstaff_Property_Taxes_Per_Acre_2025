@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="data/PropertyTaxesperAcreUSD_1.js"></script>
+        <script src="data/FlagstaffCityBoundary_2.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        })
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // add class to format popup if it contains media
+		function addClassToPopupIfMedia(content, popup) {
+			var tempDiv = document.createElement('div');
+			tempDiv.innerHTML = content;
+			if (tempDiv.querySelector('td img')) {
+				popup._contentNode.classList.add('media');
+					// Delay to force the redraw
+					setTimeout(function() {
+						popup.update();
+					}, 10);
+			} else {
+				popup._contentNode.classList.remove('media');
+			}
+		}
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+            if (bounds_group.getLayers().length) {
+                map.fitBounds(bounds_group.getBounds());
+            }
+        }
+        map.createPane('pane_Googlemapsterrian_0');
+        map.getPane('pane_Googlemapsterrian_0').style.zIndex = 400;
+        var layer_Googlemapsterrian_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', {
+            pane: 'pane_Googlemapsterrian_0',
+            opacity: 1.0,
+            attribution: '',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 18
+        });
+        layer_Googlemapsterrian_0;
+        map.addLayer(layer_Googlemapsterrian_0);
+        function pop_PropertyTaxesperAcreUSD_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Parcel Number</th>\
+                        <td class="visible-with-data" id="Parcel Number">' + (feature.properties['Parcel Number'] !== null ? autolinker.link(String(feature.properties['Parcel Number']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Account Number</th>\
+                        <td class="visible-with-data" id="Account Number">' + (feature.properties['Account Number'] !== null ? autolinker.link(String(feature.properties['Account Number']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Address</th>\
+                        <td class="visible-with-data" id="Address">' + (feature.properties['Address'] !== null ? autolinker.link(String(feature.properties['Address']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Zipcode</th>\
+                        <td class="visible-with-data" id="Zipcode">' + (feature.properties['Zipcode'] !== null ? autolinker.link(String(feature.properties['Zipcode']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Subdivision</th>\
+                        <td class="visible-with-data" id="Subdivision">' + (feature.properties['Subdivision'] !== null ? autolinker.link(String(feature.properties['Subdivision']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Type of Property</th>\
+                        <td class="visible-with-data" id="Type of Property">' + (feature.properties['Type of Property'] !== null ? autolinker.link(String(feature.properties['Type of Property']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Owner</th>\
+                        <td class="visible-with-data" id="Owner">' + (feature.properties['Owner'] !== null ? autolinker.link(String(feature.properties['Owner']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Total Acres</th>\
+                        <td class="visible-with-data" id="Total Acres">' + (feature.properties['Total Acres'] !== null ? autolinker.link(String(feature.properties['Total Acres']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Flagstaff Property Taxes 2025</th>\
+                        <td class="visible-with-data" id="Flagstaff Property Taxes 2025">' + (feature.properties['Flagstaff Property Taxes 2025'] !== null ? autolinker.link(String(feature.properties['Flagstaff Property Taxes 2025']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Flagstaff Tax Per Acre 2025</th>\
+                        <td class="visible-with-data" id="Flagstaff Tax Per Acre 2025">' + (feature.properties['Flagstaff Tax Per Acre 2025'] !== null ? autolinker.link(String(feature.properties['Flagstaff Tax Per Acre 2025']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_PropertyTaxesperAcreUSD_1_0(feature) {
+            if (feature.properties['2025 Tax Per Acre'] >= 0.000000 && feature.properties['2025 Tax Per Acre'] <= 5000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(0,131,255,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 5000.000000 && feature.properties['2025 Tax Per Acre'] <= 10000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(0,172,255,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 10000.000000 && feature.properties['2025 Tax Per Acre'] <= 15000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(246,251,177,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 15000.000000 && feature.properties['2025 Tax Per Acre'] <= 30000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(242,255,0,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 30000.000000 && feature.properties['2025 Tax Per Acre'] <= 50000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,215,0,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 50000.000000 && feature.properties['2025 Tax Per Acre'] <= 150000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,169,0,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 150000.000000 && feature.properties['2025 Tax Per Acre'] <= 200000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(207,133,12,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 200000.000000 && feature.properties['2025 Tax Per Acre'] <= 250000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,81,0,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 250000.000000 && feature.properties['2025 Tax Per Acre'] <= 300000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,36,0,0.7)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['2025 Tax Per Acre'] >= 300000.000000 && feature.properties['2025 Tax Per Acre'] <= 400000.000000 ) {
+                return {
+                pane: 'pane_PropertyTaxesperAcreUSD_1',
+                stroke: false, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(150,46,26,0.7)',
+                interactive: true,
+            }
+            }
+        }
+        map.createPane('pane_PropertyTaxesperAcreUSD_1');
+        map.getPane('pane_PropertyTaxesperAcreUSD_1').style.zIndex = 401;
+        map.getPane('pane_PropertyTaxesperAcreUSD_1').style['mix-blend-mode'] = 'normal';
+        var layer_PropertyTaxesperAcreUSD_1 = new L.geoJson(json_PropertyTaxesperAcreUSD_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_PropertyTaxesperAcreUSD_1',
+            layerName: 'layer_PropertyTaxesperAcreUSD_1',
+            pane: 'pane_PropertyTaxesperAcreUSD_1',
+            onEachFeature: pop_PropertyTaxesperAcreUSD_1,
+            style: style_PropertyTaxesperAcreUSD_1_0,
+        });
+        bounds_group.addLayer(layer_PropertyTaxesperAcreUSD_1);
+        map.addLayer(layer_PropertyTaxesperAcreUSD_1);
+        function pop_FlagstaffCityBoundary_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NAME'] !== null ? autolinker.link(String(feature.properties['NAME']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['UPDATED'] !== null ? autolinker.link(String(feature.properties['UPDATED']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['GlobalID'] !== null ? autolinker.link(String(feature.properties['GlobalID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WebsiteURL'] !== null ? autolinker.link(String(feature.properties['WebsiteURL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_user'] !== null ? autolinker.link(String(feature.properties['created_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['created_date'] !== null ? autolinker.link(String(feature.properties['created_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edited_user'] !== null ? autolinker.link(String(feature.properties['last_edited_user']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_edited_date'] !== null ? autolinker.link(String(feature.properties['last_edited_date']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_FlagstaffCityBoundary_2_0() {
+            return {
+                pane: 'pane_FlagstaffCityBoundary_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 2.0,
+                fillOpacity: 0,
+                interactive: false,
+            }
+        }
+        map.createPane('pane_FlagstaffCityBoundary_2');
+        map.getPane('pane_FlagstaffCityBoundary_2').style.zIndex = 402;
+        map.getPane('pane_FlagstaffCityBoundary_2').style['mix-blend-mode'] = 'normal';
+        var layer_FlagstaffCityBoundary_2 = new L.geoJson(json_FlagstaffCityBoundary_2, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_FlagstaffCityBoundary_2',
+            layerName: 'layer_FlagstaffCityBoundary_2',
+            pane: 'pane_FlagstaffCityBoundary_2',
+            onEachFeature: pop_FlagstaffCityBoundary_2,
+            style: style_FlagstaffCityBoundary_2_0,
+        });
+        bounds_group.addLayer(layer_FlagstaffCityBoundary_2);
+        map.addLayer(layer_FlagstaffCityBoundary_2);
+        const url = {"Nominatim": "https://nominatim.openstreetmap.org/search?format=geojson&addressdetails=1&",
+        "BAN": "https://api-adresse.data.gouv.fr/search/?"}
+        var photonControl = L.control.photon({
+            url: url["Nominatim"],
+            feedbackLabel: '',
+            position: 'topleft',
+            includePosition: true,
+            initial: true,
+            // resultsHandler: myHandler,
+        }).addTo(map);
+        photonControl._container.childNodes[0].style.borderRadius="10px"
+        // Create a variable to store the geoJSON data
+        var x = null;
+        // Create a variable to store the marker
+        var marker = null;
+        // Add an event listener to the Photon control to create a marker from the returned geoJSON data
+        var z = null;
+        photonControl.on('selected', function(e) {
+            console.log(photonControl.search.resultsContainer);
+            if (x != null) {
+                map.removeLayer(obj3.marker);
+                map.removeLayer(x);
+            }
+            obj2.gcd = e.choice;
+            x = L.geoJSON(obj2.gcd).addTo(map);
+            var label = typeof obj2.gcd.properties.label === 'undefined' ? obj2.gcd.properties.display_name : obj2.gcd.properties.label;
+            obj3.marker = L.marker(x.getLayers()[0].getLatLng()).bindPopup(label).addTo(map);
+            map.setView(x.getLayers()[0].getLatLng(), 17);
+            z = typeof e.choice.properties.label === 'undefined'? e.choice.properties.display_name : e.choice.properties.label;
+            console.log(e);
+            e.target.input.value = z;
+        });
+        var search = document.getElementsByClassName("leaflet-photon leaflet-control")[0];
+        search.classList.add("leaflet-control-search")
+        search.style.display = "flex";
+        search.style.backgroundColor="rgba(255,255,255,0.5)" 
+
+        // Créer le nouvel élément bouton
+        var button = document.createElement("div");
+        button.id = "gcd-button-control";
+        button.className = "gcd-gl-btn fa fa-search search-button";
+
+        // Ajouter le bouton à l'élément parent
+        search.insertBefore(button, search.firstChild);
+        last = search.lastChild;
+        last.style.display = "none";
+        button.addEventListener("click", function (e) {
+            if (last.style.display === "none") {
+                last.style.display = "block";
+            } else {
+                last.style.display = "none";
+            }
+        });
+        var overlaysTree = [
+            {label: '<img src="legend/FlagstaffCityBoundary_2.png" /> Flagstaff City Boundary', layer: layer_FlagstaffCityBoundary_2},
+            {label: 'Property Taxes per Acre (USD)<br /><table><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_050000.png" /></td><td>$0-$5,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_5000100001.png" /></td><td>$5,000-$10,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_10000150002.png" /></td><td>$10,000-$15,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_15000300003.png" /></td><td>$15,000-$30,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_30000500004.png" /></td><td>$30,000-$50,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_500001500005.png" /></td><td>$50,000-$150,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_1500002000006.png" /></td><td>$150,000-$200,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_2000002500007.png" /></td><td>$200,000-$250,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_2500003000008.png" /></td><td>$250,000-$300,000</td></tr><tr><td style="text-align: center;"><img src="legend/PropertyTaxesperAcreUSD_1_3000004000009.png" /></td><td>$300,000-$400,000</td></tr></table>', layer: layer_PropertyTaxesperAcreUSD_1},
+            {label: "Google maps terrian", layer: layer_Googlemapsterrian_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: false, 
+        });
+        lay.addTo(map);
+		document.addEventListener("DOMContentLoaded", function() {
+            // set new Layers List height which considers toggle icon
+            function newLayersListHeight() {
+                var layerScrollbarElement = document.querySelector('.leaflet-control-layers-scrollbar');
+                if (layerScrollbarElement) {
+                    var layersListElement = document.querySelector('.leaflet-control-layers-list');
+                    var originalHeight = layersListElement.style.height 
+                        || window.getComputedStyle(layersListElement).height;
+                    var newHeight = parseFloat(originalHeight) - 50;
+                    layersListElement.style.height = newHeight + 'px';
+                }
+            }
+            var isLayersListExpanded = true;
+            var controlLayersElement = document.querySelector('.leaflet-control-layers');
+            var toggleLayerControl = document.querySelector('.leaflet-control-layers-toggle');
+            // toggle Collapsed/Expanded and apply new Layers List height
+            toggleLayerControl.addEventListener('click', function() {
+                if (isLayersListExpanded) {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                } else {
+                    controlLayersElement.classList.add('leaflet-control-layers-expanded');
+                }
+                isLayersListExpanded = !isLayersListExpanded;
+                newLayersListHeight()
+            });	
+			// apply new Layers List height if toggle layerstree
+			if (controlLayersElement) {
+				controlLayersElement.addEventListener('click', function(event) {
+					var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
+					if (toggleLayerHeaderPointer) {
+						newLayersListHeight();
+					}
+				});
+			}
+            // Collapsed/Expanded at Start to apply new height
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            // Collapsed touch/small screen
+            var isSmallScreen = window.innerWidth < 650;
+            if (isSmallScreen) {
+                setTimeout(function() {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                    isLayersListExpanded = !isLayersListExpanded;
+                }, 500);
+            }  
+        });       
+        setBounds();
+        </script>
+    </body>
+</html>
